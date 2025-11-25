@@ -1,0 +1,22 @@
+<h3>Loan Repayment Schedule</h3>
+<p>Loan Amount: KSh {{ loan.amount }}</p>
+<p>Term: {{ loan.term_years }} year(s) — {{ loan.term_years * 12 }} months</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Installment</th>
+            <th>Due Date</th>
+            <th>Amount (KES)</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in schedule %}
+        <tr>
+            <td>{{ item.installment_no }}</td>
+            <td>{{ item.due_date }}</td>
+            <td>{{ item.amount | round(2) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>

@@ -1,0 +1,799 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for message in messages %}
+                    <div class="alert alert-success"><i class="bi bi-info-circle-fill"></i> {{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="logo-icon"><i class="bi bi-piggy-bank-fill"></i></span>
+            <h2 class="logo-text">TrustLend</h2>
+            <p class="tagline">Finance • Groups • Trust</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="#overview" class="nav-link active"><i class="bi bi-grid-1x2-fill"></i><span>Overview</span></a>
+            <a href="#members" class="nav-link"><i class="bi bi-people-fill"></i><span>Members</span></a>
+            <a href="#contributions" class="nav-link"><i class="bi bi-wallet2"></i><span>Contributions</span></a>
+            <a href="#loans" class="nav-link"><i class="bi bi-currency-exchange"></i><span>Loans</span></a>
+            <a href="#reports" class="nav-link"><i class="bi bi-bar-chart-line-fill"></i><span>Reports</span></a>
+            <a href="#settings" class="nav-link"><i class="bi bi-gear-fill"></i><span>Settings</span></a>
+        </nav>
+
+        <div class="user-profile">
+            <div class="avatar-placeholder">
+                <i class="bi bi-person-circle"></i>
+            </div>
+            <div class="user-info">
+                <p class="name">{{ current_user.first_name }} {{ current_user.last_name }}</p>
+                <small class="role">{{ current_user.role | capitalize }}</small>
+            </div>
+            <a href="{{ url_for('logout') }}" class="logout-btn" title="Sign Out"><i class="bi bi-box-arrow-right"></i></a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <h1 class="page-title">Dashboard Overview</h1>
+                <p class="welcome-text">Welcome back, <strong>{{ current_user.first_name }}</strong> — overview of <strong>{{ current_user.group_name }}</strong> group finances.</p>
+            </div>
+            <div class="header-right">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" placeholder="Search members, transactions...">
+                </div>
+                <button class="icon-btn" title="Notifications"><i class="bi bi-bell-fill"></i></button>
+            </div>
+        </header>
+
+        <section id="overview" class="metrics-grid">
+            <div class="card metric-card">
+                <div class="metric-icon primary"><i class="bi bi-people-fill"></i></div>
+                <div class="metric-data">
+                    <p class="metric-value">{{ members|length }}</p>
+                    <h4 class="metric-title">Total Members</h4>
+                </div>
+            </div>
+            <div class="card metric-card">
+                <div class="metric-icon success"><i class="bi bi-cash-stack"></i></div>
+                <div class="metric-data">
+                    <p class="metric-value">{{ "{:,.2f}".format(contributions | sum(attribute='amount') | round(2)) }} KES</p>
+                    <h4 class="metric-title">Total Contributions</h4>
+                </div>
+            </div>
+            <div class="card metric-card">
+                <div class="metric-icon warning"><i class="bi bi-piggy-bank-fill"></i></div>
+                <div class="metric-data">
+                    <p class="metric-value">{{ loans | selectattr('status','equalto','approved') | list | length }}</p>
+                    <h4 class="metric-title">Active Loans</h4>
+                </div>
+            </div>
+            <div class="card metric-card">
+                <div class="metric-icon info"><i class="bi bi-hourglass-split"></i></div>
+                <div class="metric-data">
+                    <p class="metric-value">{{ loans | selectattr('status','equalto','pending') | list | length }}</p>
+                    <h4 class="metric-title">Pending Loans</h4>
+                </div>
+            </div>
+        </section>
+
+        <section class="data-grid">
+            <div class="card chart-card">
+                <div class="card-header">
+                    <h3>Contribution Trend</h3>
+                    <a href="#contributions" class="action-link">View all <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <div class="chart-placeholder">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <p>Financial Data Visualization Placeholder (Chart.js)</p>
+                </div>
+            </div>
+
+            <div id="members" class="card table-card members-table">
+                <div class="card-header">
+                    <h3>Group Members ({{ members|length }})</h3>
+                    {% if current_user.role == 'leader' %}
+                        <a href="{{ url_for('invite_member') }}" class="action-btn primary"><i class="bi bi-person-plus-fill"></i> Add Member</a>
+                    {% endif %}
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>MEMBER</th>
+                                <th>EMAIL</th>
+                                <th>ROLE</th>
+                                <th>JOINED</th>
+                                <th class="text-right">ACTIONS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for member in members %}
+                                <tr>
+                                    <td>{{ member.first_name }} {{ member.last_name }}</td>
+                                    <td>{{ member.email }}</td>
+                                    <td><span class="badge role-{{ member.role | lower }}">{{ member.role | capitalize }}</span></td>
+                                    <td>{{ member.created_at.strftime('%d %b %Y') if member.created_at }}</td>
+                                    <td class="actions text-right">
+                                        <a href="#" class="btn btn-ghost" title="View Profile"><i class="bi bi-eye"></i></a>
+                                        {% if current_user.role == 'leader' %}
+                                            <a href="{{ url_for('delete_member', member_id=member.id) }}" class="btn btn-danger" title="Delete Member" onclick="return confirm('Are you sure you want to delete {{ member.first_name }}? This action cannot be undone.')"><i class="bi bi-trash"></i></a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center muted-text">No members registered yet.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+             <div id="contributions" class="card table-card contributions-table">
+                <div class="card-header">
+                    <h3>Recent Contributions</h3>
+                    <a href="{{ url_for('contribute') }}" class="action-btn success"><i class="bi bi-plus-lg"></i> Record Contribution</a>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>MEMBER</th>
+                                <th>AMOUNT (KES)</th>
+                                <th>DATE</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for contrib in contributions[:5] %}
+                                <tr>
+                                    <td>{{ contrib.user.first_name }} {{ contrib.user.last_name }}</td>
+                                    <td><strong>{{ "{:,.2f}".format(contrib.amount | round(2)) }}</strong></td>
+                                    <td>{{ contrib.date.strftime('%d %b %Y') }}</td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center muted-text">No recent contributions found.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="loans" class="card table-card loan-table">
+                <div class="card-header">
+                    <h3>Loan Requests & Status</h3>
+                    <a href="{{ url_for('request_loan') }}" class="action-link">Request Loan <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>MEMBER</th>
+                                <th>AMOUNT</th>
+                                <th>STATUS</th>
+                                <th>REQUESTED</th>
+                                <th class="text-right">ACTIONS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for loan in loans %}
+                                <tr class="loan-row">
+                                    <td>{{ loan.user.first_name }} {{ loan.user.last_name }}</td>
+                                    <td><strong>{{ "{:,.2f}".format(loan.amount | round(2)) }}</strong></td>
+                                    <td><span class="loan-status loan-{{ loan.status }}">{{ loan.status | capitalize }}</span></td>
+                                    <td>{{ loan.created_at.strftime('%d %b %Y') }}</td>
+                                    <td class="actions text-right">
+                                        {% if current_user.role == 'leader' and loan.status == 'pending' %}
+                                            <a href="{{ url_for('approve_loan', loan_id=loan.id) }}" class="btn btn-icon btn-success" title="Approve"><i class="bi bi-check-lg"></i></a>
+                                            <a href="{{ url_for('reject_loan', loan_id=loan.id) }}" class="btn btn-icon btn-warning" title="Reject"><i class="bi bi-x-lg"></i></a>
+                                        {% elif loan.schedule %}
+                                            <span class="muted-text">Schedule Available</span>
+                                        {% else %}
+                                            <span class="muted-text">No action</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% if loan.schedule and loan.status in ['approved', 'repaid'] %}
+                                <tr>
+                                    <td colspan="5" class="schedule-details-cell">
+                                        <details class="repayment-schedule">
+                                            <summary>Repayment Schedule (Click to View)</summary>
+                                            <table class="nested-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>INSTALLMENT</th>
+                                                        <th>DUE DATE</th>
+                                                        <th>AMOUNT (KES)</th>
+                                                        <th>PAID</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for item in loan.schedule %}
+                                                        <tr>
+                                                            <td>#{{ item.installment_no }}</td>
+                                                            <td>{{ item.due_date }}</td>
+                                                            <td>{{ "{:,.2f}".format(item.amount | round(2)) }}</td>
+                                                            <td>
+                                                                {% if item.is_paid %}
+                                                                    <i class="bi bi-check-circle-fill text-success"></i>
+                                                                {% else %}
+                                                                    <i class="bi bi-x-circle-fill text-danger"></i>
+                                                                {% endif %}
+                                                            </td>
+                                                        </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </details>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center muted-text">No loan requests found.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            &copy; {{ current_year }} TrustLend — Financial Management Platform for Groups & Communities.
+        </footer>
+    </main>
+
+</div>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+    /* 1. Global Variables & Reset */
+    :root {
+        /* Primary Brand Colors */
+        --brand-blue: #3b82f6;      /* Blue 500 */
+        --brand-blue-dark: #2563eb; /* Blue 600 */
+        --sidebar-bg: #1f2937;      /* Gray 800 */
+        
+        /* Neutral Colors */
+        --bg-light: #f8fafc;        /* Gray 50 (off-white) */
+        --card-bg: #ffffff;
+        --text-dark: #1f2937;       /* Gray 800 */
+        --text-medium: #4b5563;     /* Gray 600 */
+        --text-light: #6b7280;      /* Gray 500 */
+        --border-color: #e5e7eb;    /* Gray 200 */
+        --shadow-light: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+
+        /* Semantic Colors */
+        --color-success: #0ea5e9;   /* Emerald 500 */
+        --color-warning: #f59e0b;   /* Amber 500 */
+        --color-danger: #ef4444;    /* Red 500 */
+        --color-info: #0ea5e9;      /* Sky 500 */
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: var(--bg-light);
+        color: var(--text-dark);
+        margin: 0;
+        line-height: 1.5;
+        font-size: 15px; /* Base font size */
+    }
+
+    .dashboard-wrapper {
+        display: flex;
+        min-height: 100vh;
+    }
+
+    /* 2. Sidebar Styles */
+    .sidebar {
+        width: 230px; /* Adjusted slightly */
+        background: var(--sidebar-bg);
+        color: #d1d5db;
+        display: flex;
+        flex-direction: column;
+        padding: 2rem 1rem;
+        height: 100vh;
+        position: fixed;
+        top: 0;
+        left: 0;
+        box-shadow: var(--shadow-md);
+        z-index: 1000;
+    }
+
+    .brand {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #374151; /* Darker gray for subtle separation */
+    }
+
+    .logo-icon {
+        font-size: 2.2rem; /* Reduced */
+        color: var(--brand-blue);
+        display: block;
+        margin-bottom: 0.5rem;
+    }
+
+    .logo-text {
+        font-size: 1.6rem; /* Reduced */
+        font-weight: 800;
+        margin: 0;
+        color: #fff;
+    }
+
+    .tagline {
+        color: #9ca3af;
+        font-size: 0.75rem; /* Reduced */
+        margin: 0;
+    }
+
+    .sidebar-nav {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0 rem; /* Reduced gap */
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem; /* Reduced gap */
+        padding: 0.7rem 0.9rem; /* Reduced padding */
+        color: #d1d5db;
+        font-size: 0.9rem; /* Reduced */
+        font-weight: 500;
+        text-decoration: none;
+        border-radius: 8px;
+        transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-link i {
+        font-size: 1rem; /* Reduced */
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+        background: var(--brand-blue);
+        color: #fff;
+    }
+    
+    /* Sidebar User Profile */
+    .user-profile {
+        display: flex;
+        align-items: center;
+        padding-top: 1.2rem; /* Reduced */
+        margin-top: 0.8rem; /* Reduced */
+        border-top: 1px solid #374151;
+        gap: 8px; /* Reduced gap */
+    }
+    
+    .avatar-placeholder i {
+        font-size: 2rem; /* Reduced */
+        color: #9ca3af; /* More neutral color */
+    }
+    
+    .user-info {
+        flex-grow: 1;
+        text-align: left;
+    }
+    
+    .user-info .name {
+        margin: 0;
+        font-size: 0.85rem; /* Reduced */
+        font-weight: 600;
+        color: #fff;
+    }
+    
+    .user-info .role {
+        font-size: 0.7rem; /* Reduced */
+        color: #9ca3af;
+    }
+    
+    .logout-btn {
+        color: #9ca3af;
+        font-size: 1.1rem; /* Reduced */
+        transition: color 0.2s;
+    }
+    
+    .logout-btn:hover {
+        color: var(--color-danger);
+    }
+
+    /* 3. Main Content Styles */
+    .main-content {
+        flex: 1;
+        padding: 2rem; /* Reduced */
+        margin-left: 250px; /* Match sidebar width */
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem; /* Reduced */
+        padding-bottom: 0.8rem; /* Reduced */
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .page-title {
+        font-size: 1.8rem; /* Reduced */
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .welcome-text {
+        margin: 0;
+        color: var(--text-light); /* More subtle */
+        font-size: 0.85rem; /* Reduced */
+    }
+    
+    .header-right {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem; /* Reduced */
+    }
+
+    .search-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 0.4rem 0.8rem; /* Reduced */
+        box-shadow: var(--shadow-light); /* Lighter shadow */
+        width: 280px; /* Adjusted */
+    }
+
+    .search-box i {
+        color: var(--text-light);
+        font-size: 1rem; /* Reduced */
+    }
+
+    .search-box input {
+        border: none;
+        outline: none;
+        flex-grow: 1;
+        font-size: 0.85rem; /* Reduced */
+        background: transparent;
+    }
+    
+    .icon-btn {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        color: var(--text-light);
+        border-radius: 8px;
+        padding: 0.4rem 0.6rem; /* Reduced */
+        font-size: 1.1rem; /* Reduced */
+        cursor: pointer;
+        transition: color 0.2s, background 0.2s, border-color 0.2s;
+    }
+    
+    .icon-btn:hover {
+        color: var(--brand-blue);
+        border-color: var(--brand-blue);
+    }
+    
+    /* 4. Flash Messages */
+    .alert-container {
+        position: fixed;
+        top: 1.5rem; /* Adjusted */
+        right: 1.5rem; /* Adjusted */
+        z-index: 2000;
+    }
+    .alert {
+        background-color: #d1fae5; /* Light green */
+        color: #065f46; /* Dark green */
+        padding: 0.8rem 1.2rem; /* Reduced */
+        border-radius: 8px;
+        margin-bottom: 0.8rem; /* Reduced */
+        border: 1px solid #a7f3d0; /* Subtle green border */
+        font-weight: 500;
+        font-size: 0.9rem; /* Reduced */
+        display: flex;
+        align-items: center;
+        gap: 8px; /* Reduced */
+        box-shadow: var(--shadow-light);
+    }
+
+    /* 5. Card & Grid Styles */
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* Adjusted min width */
+        gap: 1.2rem; /* Reduced */
+        margin-bottom: 1.8rem; /* Reduced */
+    }
+    
+    .data-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.2rem; /* Reduced */
+    }
+    
+    .members-table { grid-column: 1 / 2; }
+    .contributions-table { grid-column: 2 / 3; }
+    .loan-table { grid-column: 1 / 3; }
+    .chart-card { grid-column: 1 / 3; }
+    
+    .card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px; /* Slightly smaller radius */
+        padding: 1.5rem;
+        box-shadow: var(--shadow-light);
+        transition: all 0.2s;
+    }
+    
+    .card:hover {
+        box-shadow: var(--shadow-md);
+    }
+
+    .metric-card {
+        display: flex;
+        align-items: center;
+        gap: 12px; /* Reduced */
+        padding: 1rem; /* Reduced */
+    }
+    
+    .metric-icon {
+        width: 45px; /* Reduced */
+        height: 45px; /* Reduced */
+        border-radius: 8px; /* Reduced */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem; /* Reduced */
+    }
+    
+    .metric-icon.primary { background: #e0f2fe; color: var(--brand-blue); } /* Blue 100 */
+    .metric-icon.success { background: #d1fae5; color: var(--color-success); } /* Emerald 100 */
+    .metric-icon.warning { background: #fef3c7; color: var(--color-warning); } /* Amber 100 */
+    .metric-icon.info { background: #e0f7fa; color: var(--color-info); } /* Cyan 100 */
+
+    .metric-data {
+        text-align: left;
+    }
+
+    .metric-value {
+        font-size: 1.6rem; /* Reduced */
+        font-weight: 700;
+        margin: 0;
+        color: var(--text-dark);
+    }
+
+    .metric-title {
+        font-size: 0.85rem; /* Reduced */
+        margin: 0;
+        font-weight: 500;
+        color: var(--text-light);
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.2rem; /* Reduced */
+        padding-bottom: 0.6rem; /* Reduced */
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .card-header h3 {
+        font-size: 1.1rem; /* Reduced */
+        font-weight: 600;
+        margin: 0;
+        color: var(--text-medium);
+    }
+    
+    .action-link {
+        color: var(--brand-blue);
+        text-decoration: none;
+        font-size: 0.85rem; /* Reduced */
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    
+    .action-link:hover {
+        color: var(--brand-blue-dark);
+        text-decoration: underline;
+    }
+    
+    .chart-placeholder {
+        text-align: center;
+        padding: 3rem; /* Reduced */
+        color: var(--text-light);
+        border: 1px dashed #d1d5db; /* Lighter dashed border */
+        border-radius: 8px;
+        font-style: italic;
+        background-color: #fcfcfd;
+    }
+    
+    .chart-placeholder i {
+        font-size: 1.8rem; /* Reduced */
+        margin-bottom: 0.8rem; /* Reduced */
+        display: block;
+    }
+    
+    /* 6. Button Styles */
+    .action-btn {
+        padding: 0.5rem 0.9rem; /* Reduced */
+        border-radius: 6px; /* Reduced */
+        font-size: 0.85rem; /* Reduced */
+        font-weight: 600;
+        text-decoration: none;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px; /* Reduced */
+        transition: all 0.2s;
+    }
+    
+    .action-btn.primary { background: var(--brand-blue); color: #fff; }
+    .action-btn.primary:hover { background: var(--brand-blue-dark); }
+    .action-btn.success { background: var(--color-success); color: #fff; }
+    .action-btn.success:hover { background: #059669; /* Darker Emerald */ }
+
+    .btn { /* Table row action buttons */
+        padding: 0.4rem 0.5rem; /* Reduced for icon-only or small text */
+        border-radius: 6px;
+        font-size: 0.8rem; /* Reduced */
+        font-weight: 500;
+        text-decoration: none;
+        border: 1px solid transparent;
+        transition: all 0.2s;
+        margin-left: 0.2rem; /* Reduced */
+    }
+    
+    .btn.btn-icon { /* For buttons with only icons */
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+    }
+
+    .btn-success { background: var(--color-success); color: #fff; }
+    .btn-warning { background: var(--color-warning); color: #fff; }
+    .btn-danger { background: var(--color-danger); color: #fff; }
+    .btn-ghost { background: transparent; border: 1px solid var(--border-color); color: var(--text-medium); }
+
+    .btn:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+    }
+    
+    .btn-ghost:hover {
+        background: var(--border-color);
+    }
+    
+    /* 7. Table Styles */
+    .table-card {
+        padding-top: 0;
+    }
+    
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    th, td {
+        text-align: left;
+        padding: 0.8rem 1rem; /* Reduced */
+        font-size: 0.88rem; /* Adjusted slightly */
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    th {
+        color: var(--text-light); /* More neutral */
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.7rem; /* Reduced */
+        letter-spacing: 0.05em;
+        background: #fcfcfd; /* Very light gray */
+        position: sticky;
+        top: 0;
+        z-index: 1;
+    }
+    
+    tbody tr:hover {
+        background-color: #fbfbfb; /* Very subtle hover */
+    }
+    
+    .text-right { text-align: right !important; }
+    .text-center { text-align: center !important; }
+    .muted-text {
+        color: var(--text-light);
+        font-style: italic;
+        font-size: 0.85rem; /* Reduced */
+    }
+    
+    td.actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center; /* Vertically align buttons */
+        gap: 0.3rem; /* Reduced */
+    }
+
+    /* Status Badges */
+    .badge {
+        padding: 0.2rem 0.6rem; /* Reduced */
+        border-radius: 50px;
+        font-size: 0.7rem; /* Reduced */
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .loan-status {
+        padding: 0.25rem 0.7rem; /* Adjusted */
+        border-radius: 50px;
+        font-size: 0.7rem; /* Reduced */
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .loan-pending { background-color: #fef3c7; color: #b45309; } /* Amber */
+    .loan-approved { background-color: #d1fae5; color: #065f46; } /* Emerald */
+    .loan-rejected { background-color: #fee2e2; color: #991b1b; } /* Red */
+    
+    .role-leader { background-color: #e0f2fe; color: #075985; } /* Blue */
+    .role-member { background-color: #f3f4f6; color: #4b5563; } /* Gray */
+    
+    /* Loan Schedule Detail */
+    .schedule-details-cell {
+        padding: 0;
+        background-color: #fbfdfe; /* Very light background for details */
+    }
+    
+    .repayment-schedule {
+        width: 100%;
+        padding: 0.4rem 1rem; /* Reduced */
+    }
+    
+    .repayment-schedule summary {
+        font-size: 0.85rem; /* Reduced */
+        font-weight: 500;
+        color: var(--brand-blue);
+        cursor: pointer;
+        outline: none;
+        padding: 0.4rem 0; /* Reduced */
+    }
+    
+    .repayment-schedule summary:hover {
+        text-decoration: underline;
+    }
+
+    .nested-table {
+        margin-top: 0.8rem; /* Reduced */
+        border-top: 1px solid var(--border-color);
+    }
+    
+    .nested-table th {
+        background-color: #fefefe;
+
+    }
+
+{% endblock %}

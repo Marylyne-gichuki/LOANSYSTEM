@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-gray-100 flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md">
+        <!-- Card Container -->
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+            
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white px-8 py-10 text-center">
+                <h1 class="text-2xl font-bold tracking-tight">Create Your Account</h1>
+                <p class="text-slate-300 text-sm mt-2 font-medium">Join your savings group and start managing finances today</p>
+            </div>
+
+            <div class="p-8 space-y-6">
+
+                <!-- Form -->
+                <form method="POST" action="{{ url_for('register') }}" class="space-y-6">
+                    
+                    <!-- Names Grid -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="first_name" class="block text-sm font-semibold text-gray-700 mb-2">First Name</label>
+                            <input 
+                                id="first_name"
+                                name="first_name" 
+                                required
+                                placeholder="John"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-xl text-gray-800 placeholder-gray-400 
+                                       focus:ring-4 focus:ring-slate-200 focus:border-slate-500 transition-all duration-200
+                                       text-base font-medium">
+                        </div>
+                        <div>
+                            <label for="last_name" class="block text-sm font-semibold text-gray-700 mb-2">Last Name</label>
+                            <input 
+                                id="last_name"
+                                name="last_name" 
+                                required
+                                placeholder="Doe"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-xl text-gray-800 placeholder-gray-400 
+                                       focus:ring-4 focus:ring-slate-200 focus:border-slate-500 transition-all duration-200
+                                       text-base font-medium">
+                        </div>
+                    </div>
+
+                    <!-- Group Name -->
+                    <div>
+                        <label for="group_name" class="block text-sm font-semibold text-gray-700 mb-2">Group Name (Chama)</label>
+                        <input 
+                            id="group_name"
+                            name="group_name" 
+                            required
+                            placeholder="e.g., Upendo Chama Group"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-xl text-gray-800 placeholder-gray-400 
+                                   focus:ring-4 focus:ring-slate-200 focus:border-slate-500 transition-all duration-200
+                                   text-base font-medium">
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
+                        <input 
+                            type="email"
+                            id="email"
+                            name="email" 
+                            required
+                            placeholder="john.doe@example.com"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-xl text-gray-800 placeholder-gray-400 
+                                   focus:ring-4 focus:ring-slate-200 focus:border-slate-500 transition-all duration-200
+                                   text-base font-medium">
+                    </div>
+
+                    <!-- Password -->
+                    <div>
+                        <label for="password" class="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+                        <input 
+                            type="password"
+                            id="password"
+                            name="password" 
+                            required
+                            placeholder="Enter secure password"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-xl text-gray-800 placeholder-gray-400 
+                                   focus:ring-4 focus:ring-slate-200 focus:border-slate-500 transition-all duration-200
+                                   text-base font-medium">
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div>
+                        <label for="confirm" class="block text-sm font-semibold text-gray-700 mb-2">Confirm Password</label>
+                        <input 
+                            type="password"
+                            id="confirm"
+                            name="confirm" 
+                            required
+                            placeholder="Confirm your password"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-xl text-gray-800 placeholder-gray-400 
+                                   focus:ring-4 focus:ring-slate-200 focus:border-slate-500 transition-all duration-200
+                                   text-base font-medium">
+                    </div>
+
+                    <!-- Role -->
+                    <div>
+                        <label for="role" class="block text-sm font-semibold text-gray-700 mb-2">Your Role</label>
+                        <select 
+                            id="role"
+                            name="role" 
+                            class="w-full px-4 py-3 border border-gray-300 rounded-xl text-gray-800 
+                                   focus:ring-4 focus:ring-slate-200 focus:border-slate-500 transition-all duration-200
+                                   text-base font-medium bg-white">
+                            <option value="member">Member</option>
+                            <option value="leader">Leader</option>
+                        </select>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" 
+                            class="w-full bg-gradient-to-r from-slate-800 to-slate-900 hover:from-slate-700 hover:to-slate-800 
+                                   text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl 
+                                   transform hover:-translate-y-0.5 transition-all duration-200 text-lg tracking-wide">
+                        Sign Up Now
+                    </button>
+                </form>
+
+                <!-- Login Link -->
+                <div class="text-center pt-4">
+                    <p class="text-sm text-gray-600">
+                        Already have an account? 
+                        <a href="{{ url_for('login') }}" class="text-slate-800 hover:text-slate-900 font-semibold transition">Log In</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Note -->
+        <p class="text-center text-xs text-gray-500 mt-6 font-medium">
+            Secure signup powered by TrustLend • All rights reserved
+        </p>
+    </div>
+
+</div>
+
+{% endblock %}

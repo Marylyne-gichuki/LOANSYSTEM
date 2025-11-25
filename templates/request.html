@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+
+<body class="bg-gray-50 flex items-center justify-center min-h-screen p-6">
+  <div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-gray-100 p-8 text-center">
+
+    {% if prediction == 1 %}
+      <div class="mb-6">
+        <h2 class="text-3xl font-extrabold text-green-600 mb-2 animate-bounce">🎉 Congratulations!</h2>
+        <p class="text-gray-700 text-lg font-medium">Your loan request has been <strong>APPROVED ✅</strong></p>
+      </div>
+    {% else %}
+      <div class="mb-6">
+        <h2 class="text-3xl font-extrabold text-red-600 mb-2">😔 Sorry!</h2>
+        <p class="text-gray-700 text-lg font-medium">Your loan request has been <strong>REJECTED ❌</strong></p>
+      </div>
+    {% endif %}
+
+    <hr class="border-gray-200 my-6">
+
+    <div class="text-left space-y-4">
+      <div>
+        <h3 class="text-slate-blue text-lg font-semibold mb-1">Reason / Analysis:</h3>
+        <p class="text-gray-700 text-base leading-relaxed">{{ message }}</p>
+      </div>
+
+      {% if cibil_score %}
+      <div class="bg-gray-50 border border-gray-200 rounded-xl p-6 shadow-sm mt-4">
+        <h4 class="text-slate-blue font-semibold mb-3">Your Simulated Credit Score (CIBIL)</h4>
+
+        <!-- Score Value -->
+        <div class="flex items-center justify-between mb-2">
+          <p class="text-xl font-bold">{{ cibil_score }}</p>
+          <p class="text-gray-500 text-sm">/ 900</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden shadow-inner">
+          <div id="score-bar" class="h-4 rounded-full transition-all duration-1000 ease-out"></div>
+        </div>
+
+        <p id="score-message" class="text-gray-600 text-sm mt-3"></p>
+      </div>
+      {% endif %}
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" 
+       class="mt-8 inline-block bg-slate-blue hover:bg-slate-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md transition duration-200">
+       Go to Dashboard
+    </a>
+  </div>
+
+  {% if cibil_score %}
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      const score = {{ cibil_score }};
+      const bar = document.getElementById("score-bar");
+      const msg = document.getElementById("score-message");
+
+      let color, text;
+      if (score >= 700) {
+        color = "bg-green-500";
+        text = "Excellent! You have a strong credit history and repayment consistency.";
+      } else if (score >= 600) {
+        color = "bg-amber-500";
+        text = "Fair. Improve your repayment habits to boost your score.";
+      } else {
+        color = "bg-red-500";
+        text = "Low score. Focus on timely repayments and managing debt.";
+      }
+
+      bar.classList.add(color);
+      bar.style.width = `${Math.min(score / 9, 100)}%`;
+      msg.textContent = text;
+    });
+  </script>
+  {% endif %}
+</body>
+
+{% endblock %}
+

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Contribution</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background-color: #f4f6f8;
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 60px auto;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      padding: 40px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      font-size: 1.8rem;
+      margin-bottom: 30px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-bottom: 40px;
+    }
+
+    label {
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: block;
+      color: #444;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1rem;
+      background-color: #fdfdfd;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #5a9bd4;
+      box-shadow: 0 0 4px rgba(90, 155, 212, 0.3);
+    }
+
+    button {
+      background-color: #2c3e50;
+      color: #fff;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #1a242f;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #e0e0e0;
+      text-align: left;
+    }
+
+    th {
+      background-color: #f0f2f5;
+      color: #333;
+      font-weight: 600;
+    }
+
+    tr:hover {
+      background-color: #f9fafb;
+    }
+
+    .no-data {
+      text-align: center;
+      color: #777;
+      padding: 20px;
+      font-style: italic;
+    }
+
+    .back-btn {
+      display: inline-block;
+      margin-top: 20px;
+      text-decoration: none;
+      color: #2c3e50;
+      font-weight: 600;
+      transition: color 0.3s;
+    }
+
+    .back-btn:hover {
+      color: #5a9bd4;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>💰 Make a Contribution</h1>
+
+    <form method="POST" action="{{ url_for('contribute') }}">
+      {% if current_user.role == 'leader' %}
+        <div>
+          <label for="member">Select Member</label>
+          <select name="member_id" id="member" required>
+            {% for member in members %}
+              <option value="{{ member.id }}">{{ member.username }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      {% endif %}
+
+      <div>
+        <label for="amount">Contribution Amount (KSh)</label>
+        <input type="number" name="amount" id="amount" step="0.01" required>
+      </div>
+
+      <div>
+        <label for="method">Payment Method</label>
+        <select name="method" id="method" required>
+          <option value="MPESA">M-PESA</option>
+          <option value="Bank Transfer">Bank Transfer</option>
+          <option value="Cash">Cash</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="date">Date</label>
+        <input type="date" name="date" id="date" required>
+      </div>
+
+      <button type="submit">Submit Contribution</button>
+    </form>
+
+    <h2 style="color:#2c3e50; font-size:1.4rem;">Recent Contributions</h2>
+
+    <div class="table-container">
+      {% if contributions and contributions|length > 0 %}
+      <table>
+        <thead>
+          <tr>
+            <th>Amount (KSh)</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in contributions %}
+          <tr>
+            <td>{{ "%.2f"|format(c.amount) }}</td>
+            <td>{{ c.date.strftime("%Y-%m-%d") }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="no-data">No contributions made yet.</div>
+      {% endif %}
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="back-btn">← Back to Dashboard</a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="form-container">
+  <h2 class="form-title">💼 Loan Eligibility Check</h2>
+  <p class="subtitle">Provide your details below to see if your loan qualifies for approval.</p>
+
+  <form method="post" action="{{ url_for('predict') }}" class="form-card">
+
+    <div class="form-group">
+      <label>Loan Amount (KSh)</label>
+      <input type="number" step="0.01" name="loan_amount" class="form-control" placeholder="Enter loan amount" required>
+    </div>
+
+    <div class="form-group">
+      <label>Years of Employment</label>
+      <input type="number" step="0.1" name="years_of_employment" class="form-control" placeholder="Years you have worked" required>
+    </div>
+
+    <div class="form-group">
+      <label>Loan Term (in months)</label>
+      <input type="number" name="loan_term" class="form-control" placeholder="e.g., 12" required>
+    </div>
+
+    <div class="form-group">
+      <label>CIBIL Score</label>
+      <input type="number" name="cibil_score" class="form-control" placeholder="Enter your credit score (300–900)" required>
+    </div>
+
+    <div class="form-group">
+      <label>Employment Status</label>
+      <select name="employment_status" class="form-control" required>
+        <option value="" disabled selected>Select status</option>
+        <option value="salaried">Salaried</option>
+        <option value="self-employed">Self-Employed</option>
+        <option value="unemployed">Unemployed</option>
+        <option value="student">Student</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn-submit">🔮 Predict Loan Approval</button>
+  </form>
+</div>
+
+<style>
+  body {
+    background: url('https://www.efulife.com/wp-content/uploads/2013/02/Group-Savings-Plan-large.jpg') no-repeat center center/cover;
+    font-family: 'Poppins', sans-serif;
+    backdrop-filter: blur(4px);
+  }
+
+  .form-container {
+    max-width: 450px;
+    margin: 4rem auto;
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .form-title {
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    margin-bottom: 0.3rem;
+  }
+
+  .subtitle {
+    color: #e2e8f0;
+    font-size: 0.95rem;
+    margin-bottom: 1.8rem;
+  }
+
+  .form-card {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+    text-align: left;
+    backdrop-filter: blur(5px);
+  }
+
+  .form-group {
+    margin-bottom: 1.2rem;
+  }
+
+  label {
+    font-weight: 600;
+    color: #374151;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    margin-top: 5px;
+    font-size: 0.95rem;
+    transition: border 0.3s;
+  }
+
+  .form-control:focus {
+    border-color: #0ea5e9;
+    outline: none;
+  }
+
+  .btn-submit {
+    background: linear-gradient(135deg, #0284c7, #3b82f6);
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 600;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 12px;
+    width: 100%;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .btn-submit:hover {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  }
+</style>
+
+{% endblock %}

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loan Prediction Result</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-blue: #3b82f6; /* Tailwind Blue 500 */
+      --success-green: #10b981; /* Tailwind Emerald 500 */
+      --danger-red: #ef4444; /* Tailwind Red 500 */
+      --text-light: #f3f4f6; /* Gray 100 */
+      --text-dark: #1f2937; /* Gray 800 */
+      --background-start: #3f4c6b; /* Darker Blue */
+      --background-end: #607d8b; /* Softer Blue/Gray */
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, var(--background-start) 0%, var(--background-end) 100%);
+      color: var(--text-light);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* Glassmorphic Card */
+    .card {
+      background: rgba(255, 255, 255, 0.08); /* Lighter transparency */
+      border-radius: 20px;
+      padding: 50px;
+      max-width: 480px;
+      width: 90%;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3); /* Stronger, defined shadow */
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18); /* Subtle border */
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .icon-container {
+        font-size: 3.5rem;
+        margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    p {
+      font-size: 1rem;
+      margin-bottom: 15px;
+      color: var(--text-light);
+      line-height: 1.5;
+    }
+
+    /* Result Span Styling */
+    .result-status {
+      display: inline-block;
+      padding: 8px 15px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1.25rem;
+      margin: 10px 0 25px 0;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    }
+    
+    .approved {
+      color: var(--text-dark);
+      background-color: var(--success-green);
+    }
+    
+    .rejected {
+      color: var(--text-light);
+      background-color: var(--danger-red);
+    }
+
+    /* Reason Section */
+    .reason-box {
+        background: rgba(0, 0, 0, 0.15);
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        text-align: left;
+        border-left: 4px solid var(--primary-blue);
+    }
+    
+    .reason-box strong {
+        display: block;
+        margin-bottom: 5px;
+        color: #fff;
+    }
+    
+    .reason-box span {
+        font-style: italic;
+        font-size: 0.95rem;
+        color: #ccc;
+    }
+
+    /* Button Styling */
+    .btn {
+      background-color: var(--primary-blue);
+      color: #fff;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      background-color: #2563eb; /* Darker blue */
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .redirect {
+      margin-top: 35px;
+      font-size: 0.85rem;
+      color: #9ca3af; /* Light gray */
+      opacity: 0.8;
+    }
+    
+    /* Conditional Icon Colors */
+    .icon-approved { color: var(--success-green); }
+    .icon-rejected { color: var(--danger-red); }
+  </style>
+
+  <script>
+    // Note: Changed redirect time to 8 seconds as per original script, but updated text to reflect 8 seconds.
+    setTimeout(function() {
+      window.location.href = "{{ url_for('dashboard') }}";
+    }, 8000);
+  </script>
+</head>
+<body>
+  <div class="card">
+    <div class="icon-container 
+      {% if prediction == 'Approved' %}icon-approved{% else %}icon-rejected{% endif %}">
+      {% if prediction == 'Approved' %}
+        <i class="bi bi-check-circle-fill"></i>
+      {% else %}
+        <i class="bi bi-x-octagon-fill"></i>
+      {% endif %}
+    </div>
+
+    <h1>Prediction Complete</h1>
+    
+    <p>Your loan application has been analyzed by our model.</p>
+
+    <div class="result-status-container">
+        <p>The predicted outcome is:</p>
+        <div class="result-status 
+          {% if prediction == 'Approved' %}approved{% else %}rejected{% endif %}">
+          {{ prediction }}
+        </div>
+    </div>
+    
+    <div class="reason-box">
+        <strong>Prediction Note:</strong>
+        <span>{{ reason }}</span>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="btn">
+      <i class="bi bi-speedometer2"></i> Go to Dashboard
+    </a>
+    <div class="redirect">You’ll be redirected automatically in 8 seconds...</div>
+  </div>
+</body>
+</html>

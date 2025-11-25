@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>TrustLend | Loan System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap"
+    rel="stylesheet">
+
+    <style>
+      :root {
+        --primary: #4f46e5;
+        --primary-dark: #3730a3;
+        --gray-bg: #f9fafc;
+        --text-dark: #111827;
+        --card-bg: #ffffff;
+      }
+
+      body {
+        font-family: 'Poppins', sans-serif;
+        margin: 0;
+        background: var(--gray-bg);
+        color: var(--text-dark);
+      }
+
+      /* Navbar */
+      nav {
+        background: #3312c6ff;
+        color: var(--text-dark);
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      }
+
+      nav .brand {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: white;
+      }
+
+      nav ul {
+        list-style: none;
+        display: flex;
+        gap: 1.5rem;
+        margin: 0;
+        padding: 0;
+      }
+
+      nav ul li a {
+        color: white;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s ease;
+      }
+
+      nav ul li a:hover {
+        color: #d1d5ff;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: white;
+        padding: 0.5rem 1.1rem;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: 0.3s;
+        font-weight: 600;
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-dark);
+      }
+
+      /* Container */
+      .container {
+        max-width: 1000px;
+        margin: 2rem auto;
+        padding: 1rem 2rem;
+      }
+
+      /* Card styling */
+      .card {
+        background: var(--card-bg);
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        margin-bottom: 1.5rem;
+      }
+
+      h1, h2, h3 {
+        color: var(--primary);
+      }
+
+      button {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 0.6rem 1.2rem;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: 0.3s;
+      }
+
+      button:hover {
+        background: var(--primary-dark);
+      }
+
+      a {
+        color: var(--primary);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+
+  <body>
+    {% if 'user_id' in session %}
+    <nav>
+      <div class="brand">TrustLend</div>
+      <ul>
+        <li><a href="{{ url_for('dashboard') }}">Home</a></li>
+        <li><a href="{{ url_for('form_page') }}">Predict</a></li>
+        <li><a href="{{ url_for('logout') }}">Logout</a></li>
+      </ul>
+    </nav>
+    {% endif %}
+
+    <!-- MAIN CONTENT BLOCK -->
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+    <!-- END BLOCK -->
+  </body>
+</html>

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+  <div class="form-card delete-card">
+    <h2>⚠️ Confirm Delete</h2>
+    <p>Are you sure you want to remove <strong>{{ member.first_name }} {{ member.last_name }}</strong> from the group?</p>
+
+    <form method="POST">
+      <button type="submit" class="btn btn-danger">Yes, Delete</button>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+
+<style>
+  .container {
+    max-width: 500px;
+    margin: 40px auto;
+  }
+
+  .form-card {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+    text-align: center;
+  }
+
+  h2 {
+    color: #dc2626;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  p {
+    color: #374151;
+    margin-bottom: 2rem;
+    font-size: 1rem;
+  }
+
+  .btn {
+    padding: 10px 15px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-danger {
+    background: #ef4444;
+    color: white;
+  }
+
+  .btn-danger:hover { background: #dc2626; }
+
+  .btn-secondary {
+    background: #d1d5db;
+    color: #374151;
+    margin-left: 10px;
+  }
+
+  .btn-secondary:hover { background: #9ca3af; }
+</style>
+{% endblock %}
